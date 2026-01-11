@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Core | Official Appeal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --cyan: #00FBFF; --bg: #0A0A0B; }
+        body { background-color: var(--bg); color: white; font-family: 'Inter', sans-serif; }
+        .heading { font-family: 'Syncopate', sans-serif; text-transform: uppercase; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .glow-cyan { text-shadow: 0 0 15px rgba(0, 251, 255, 0.5); color: var(--cyan); }
+        input, textarea, select { background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; color: white !important; padding: 12px; border-radius: 12px; width: 100%; outline: none; }
+        input:focus, textarea:focus, select:focus { border-color: var(--cyan) !important; }
+        label { text-transform: uppercase; font-size: 10px; font-weight: bold; color: #94a3b8; margin-bottom: 8px; display: block; letter-spacing: 1px; }
+        option { background-color: #0A0A0B; color: white; }
+    </style>
+</head>
+<body class="py-12 px-6">
+
+    <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl heading mb-2"><span class="glow-cyan">Pixel Core</span></h1>
+            <p class="text-[10px] text-slate-500 uppercase tracking-[0.4em]">Official Network Appeal System</p>
+        </div>
+
+        <form id="appealForm" class="glass p-8 rounded-3xl space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label>Discord Username</label>
+                    <input type="text" id="discord_user" placeholder="e.g. user#0000" required>
+                </div>
+                <div>
+                    <label>Pixel Core IGN</label>
+                    <input type="text" id="minecraft_ign" placeholder="Your In-game Name">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label>Punishment Type</label>
+                    <select id="appeal_type">
+                        <option value="Warn">Warn Appeal</option>
+                        <option value="Mute">Mute Appeal</option>
+                        <option value="Ban">Ban Appeal</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Platform</label>
+                    <select id="server_location">
+                        <option value="Pixel Core Discord">Discord Server</option>
+                        <option value="Pixel Core SMP">SMP Server</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label>Why were you punished?</label>
+                <textarea id="punishment_reason" rows="2" placeholder="The reason given by Pixel Core staff or bot..." required></textarea>
+            </div>
+
+            <div>
+                <label>Why should we grant your appeal?</label>
+                <textarea id="explanation" rows="4" placeholder="Explain why you deserve another chance at Pixel Core..." required></textarea>
+            </div>
+
+            <div class="flex items-start gap-3 p-4 bg-white/5 rounded-xl border border-white/5">
+                <input type="checkbox" required class="w-4 h-4 mt-1">
+                <p class="text-[11px] text-slate-400">
+                    I confirm that all information provided is true. I understand that false claims will lead to a permanent blacklist from Pixel Core.
+                </p>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full py-4 bg-[#00FBFF] text-black font-black uppercase text-xs rounded-xl hover:opacity-80 transition tracking-widest">
+                Submit Appeal
+            </button>
+        </form>
+
+        <p class="text-center mt-8 text-[9px] text-slate-600 uppercase tracking-widest">
+            © 2026 Pixel Core Network • All Rights Reserved
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('appealForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "CONNECTING...";
+            btn.disabled = true;
+
+            const webhookURL = "https://discordapp.com/api/webhooks/1459910238575530067/tsTixo4JYfXVfO_SYIv0pPynj1sHWZ10js5VRhiUgSRzWxQNWFdLQXYoYaqbGmEKoHar";
+
+            const payload = {
+                "embeds": [{
+                    "title": "📥 NEW PIXEL CORE APPEAL",
+                    "color": 64511,
+                    "fields": [
+                        { "name": "👤 User", "value": "`" + document.getElementById('discord_user').value + "`", "inline": true },
+                        { "name": "🎮 IGN", "value": "`" + (document.getElementById('minecraft_ign').value || "N/A") + "`", "inline": true },
+                        { "name": "📂 Type", "value": document.getElementById('appeal_type').value, "inline": true },
+                        { "name": "📍 Platform", "value": document.getElementById('server_location').value, "inline": true },
+                        { "name": "❓ Punishment Reason", "value": "```" + document.getElementById('punishment_reason').value + "```" },
+                        { "name": "📝 Appeal Statement", "value": "```" + document.getElementById('explanation').value + "```" }
+                    ],
+                    "footer": { "text": "Pixel Core Security System" },
+                    "timestamp": new Date()
+                }]
+            };
+
+            fetch(webhookURL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                alert("Appeal sent successfully to the Pixel Core Staff!");
+                document.getElementById('appealForm').reset();
+            }).catch(() => {
+                alert("Error sending appeal. Please try again later.");
+            }).finally(() => {
+                btn.innerText = "Submit Appeal";
+                btn.disabled = false;
+            });
+        });
+        lucide.createIcons();
+    </script>
+</body>
+</html>
